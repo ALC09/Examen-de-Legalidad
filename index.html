@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Premium - Legalidad</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #121a33;
+      --card: rgba(255,255,255,0.10);
+      --card-strong: rgba(255,255,255,0.16);
+      --text: #eef2ff;
+      --muted: #b9c3ea;
+      --accent: #8b5cf6;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(139,92,246,0.22), transparent 28%),
+        radial-gradient(circle at top right, rgba(34,211,238,0.18), transparent 24%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-orb,
+    .bg-orb-2,
+    .bg-orb-3 {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 10s ease-in-out infinite;
+    }
+
+    .bg-orb {
+      width: 280px;
+      height: 280px;
+      background: rgba(139,92,246,0.22);
+      top: 5%;
+      left: -60px;
+    }
+
+    .bg-orb-2 {
+      width: 320px;
+      height: 320px;
+      background: rgba(34,211,238,0.18);
+      right: -90px;
+      top: 25%;
+      animation-delay: 1.5s;
+    }
+
+    .bg-orb-3 {
+      width: 240px;
+      height: 240px;
+      background: rgba(236,72,153,0.16);
+      bottom: 5%;
+      left: 15%;
+      animation-delay: 3s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .hero,
+    .quiz-shell,
+    .result-card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 22px;
+      animation: rise .7s ease;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 820px;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .quiz-shell {
+      padding: 22px;
+      animation: rise .9s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 5;
+      background: rgba(10, 14, 28, 0.7);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .topbar .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .45s ease;
+      box-shadow: 0 0 24px rgba(139,92,246,0.45);
+    }
+
+    .question-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+      animation: rise .6s ease;
+    }
+
+    .question-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .question-card.answered {
+      border-color: rgba(255,255,255,0.14);
+    }
+
+    .question-head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .q-number {
+      min-width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(34,211,238,0.18));
+      border: 1px solid rgba(255,255,255,0.12);
+      font-weight: 700;
+    }
+
+    .q-text {
+      font-size: 1.06rem;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .option {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: all .24s ease;
+      font-size: 0.98rem;
+    }
+
+    .option:hover:not([disabled]) {
+      transform: translateX(3px);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .option .letter {
+      min-width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.10);
+      font-weight: 700;
+    }
+
+    .option.correct {
+      background: rgba(34,197,94,0.12);
+      border-color: rgba(34,197,94,0.6);
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,0.18);
+    }
+
+    .option.incorrect {
+      background: rgba(239,68,68,0.12);
+      border-color: rgba(239,68,68,0.55);
+      box-shadow: inset 0 0 0 1px rgba(239,68,68,0.16);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      line-height: 1.7;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      animation: fadeIn .35s ease;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback strong {
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .feedback.ok {
+      border-left: 4px solid var(--ok);
+    }
+
+    .feedback.bad {
+      border-left: 4px solid var(--bad);
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button.action-btn,
+    a.action-btn {
+      border: none;
+      text-decoration: none;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(139,92,246,0.95), rgba(34,211,238,0.92));
+      padding: 13px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: .01em;
+      box-shadow: 0 14px 34px rgba(77, 56, 182, 0.35);
+      transition: transform .22s ease, box-shadow .22s ease, opacity .22s ease;
+    }
+
+    button.action-btn:hover,
+    a.action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px rgba(77,56,182,0.44);
+    }
+
+    .ghost {
+      background: rgba(255,255,255,0.08) !important;
+      border: 1px solid rgba(255,255,255,0.10) !important;
+      box-shadow: none !important;
+    }
+
+    .result-card {
+      margin-top: 22px;
+      padding: 24px;
+      display: none;
+      animation: rise .55s ease;
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .score-big {
+      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 8px 0 6px;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.96rem;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .app { padding: 18px 12px 40px; }
+      .hero, .quiz-shell, .result-card { padding: 18px; }
+      .question-card { padding: 16px; }
+      .q-number { min-width: 40px; height: 40px; }
+      .actions { align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb"></div>
+  <div class="bg-orb-2"></div>
+  <div class="bg-orb-3"></div>
+
+  <main class="app">
+    <section class="hero">
+      <div class="badge">✦ Simulador de examen Legalidad</div>
+      <h1>LEGALIDAD: CONTEXTO JURÍDICO DE LOS NEGOCIOS</h1>
+
+    <section class="quiz-shell">
+      <div class="topbar">
+        <div class="topbar-row">
+          <div class="meta">
+            <span class="chip">Respondidas: <strong id="answeredCount">0</strong>/50</span>
+            <span class="chip">Correctas: <strong id="correctCount">0</strong></span>
+            <span class="chip">Avance: <strong id="progressLabel">0%</strong></span>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="Barra de progreso">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div id="quiz"></div>
+
+      <div class="actions">
+        <div class="btn-group">
+          <button class="action-btn" id="finishBtn">Calcular resultado final</button>
+          <button class="action-btn ghost" id="resetBtn">Reiniciar intento</button>
+        </div>
+        <a href="#resultCard" class="action-btn ghost">Ir al resultado</a>
+      </div>
+
+      <section class="result-card" id="resultCard">
+        <h2 class="result-title">Resultado del simulador</h2>
+        <div class="score-big" id="scoreBig">0 / 50</div>
+        <p class="muted" id="scoreText">Contesta las preguntas para obtener tu resultado.</p>
+
+        <div class="result-grid">
+          <div class="mini-card">
+            <strong id="finalCorrect">0</strong>
+            <span class="muted">Aciertos</span>
+          </div>
+          <div class="mini-card">
+            <strong id="finalIncorrect">0</strong>
+            <span class="muted">Errores</span>
+          </div>
+          <div class="mini-card">
+            <strong id="finalPercent">0%</strong>
+            <span class="muted">Porcentaje</span>
+          </div>
+          <div class="mini-card">
+            <strong id="finalLevel">—</strong>
+            <span class="muted">Nivel de dominio</span>
+          </div>
+        </div>
+
+        <p class="footer-note">
+          Este simulador está diseñado para ayudarte a estudiar con profundidad. La explicación de cada reactivo sirve como guía de repaso,
+          por lo que también puedes usarlo como material de autoevaluación antes de un examen real.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        q: "De acuerdo con el documento, la empresa, sin importar su tamaño, es presentada como:",
+        options: {
+          A: "un agente secundario del comercio exterior",
+          B: "el motor que activa la economía de cualquier país",
+          C: "una figura jurídica exclusiva de las sociedades anónimas",
+          D: "una institución pública encargada de recaudar impuestos"
+        },
+        answer: "B",
+        explanation: "El documento destaca que la empresa es el motor de la economía porque genera empleos, produce bienes o servicios y participa activamente en el funcionamiento económico del país."
+      },
+      {
+        q: "Según el material, uno de los elementos que requieren las empresas para operar es:",
+        options: {
+          A: "la soberanía legislativa",
+          B: "el monopolio del mercado",
+          C: "el agua, el drenaje y la energía eléctrica",
+          D: "la eliminación de obligaciones fiscales"
+        },
+        answer: "C",
+        explanation: "El texto menciona servicios básicos indispensables para el funcionamiento empresarial, como agua, drenaje y energía eléctrica, porque sin ellos muchas actividades económicas no podrían desarrollarse."
+      },
+      {
+        q: "El documento señala que, además de servicios básicos, las empresas dependen de:",
+        options: {
+          A: "sindicatos internacionales obligatorios",
+          B: "otras empresas que las abastecen de materias primas y herramientas",
+          C: "tribunales mercantiles privados",
+          D: "organismos autónomos de certificación moral"
+        },
+        answer: "B",
+        explanation: "Una de las ideas centrales es la interdependencia entre empresas: unas proveen materias primas, herramientas o servicios a otras, creando una red de abastecimiento e intercambio."
+      },
+      {
+        q: "La relación entre empresas, según el texto, se caracteriza principalmente por:",
+        options: {
+          A: "subordinación política",
+          B: "reciprocidad continua",
+          C: "competencia desleal",
+          D: "autonomía absoluta"
+        },
+        answer: "B",
+        explanation: "El documento resalta una relación de apoyo e intercambio entre empresas, no una relación aislada. Por eso la mejor respuesta es la reciprocidad continua."
+      },
+      {
+        q: "El documento afirma que las empresas se constituyen como:",
+        options: {
+          A: "el principal contribuyente fiscal del país",
+          B: "el único sujeto de derecho mercantil",
+          C: "el mayor órgano regulador del mercado",
+          D: "la autoridad máxima en materia tributaria"
+        },
+        answer: "A",
+        explanation: "El material menciona que las empresas contribuyen al sostenimiento del Estado mediante impuestos, presentándolas como contribuyentes muy importantes para la economía nacional."
+      },
+      {
+        q: "En el material, el principal beneficiario de la infraestructura y de los servicios que provee el gobierno es:",
+        options: {
+          A: "exclusivamente la persona física",
+          B: "la empresa",
+          C: "el poder legislativo",
+          D: "el consumidor final únicamente"
+        },
+        answer: "B",
+        explanation: "El texto vincula directamente a la empresa con el uso de infraestructura pública y servicios gubernamentales necesarios para operar y desarrollarse."
+      },
+      {
+        q: "Cuando el documento indica que “todas las leyes de nuestro país emanan de un solo lugar”, alude a la idea de que:",
+        options: {
+          A: "existe un fundamento jurídico común del cual derivan las leyes",
+          B: "todas las normas son redactadas por las empresas",
+          C: "únicamente existe una ley mercantil en México",
+          D: "las leyes fiscales sustituyen a las civiles"
+        },
+        answer: "A",
+        explanation: "La expresión se refiere a la existencia de una base jurídica común dentro del sistema legal, de la cual se desprenden las distintas normas aplicables."
+      },
+      {
+        q: "De acuerdo con el texto, las leyes que regulan a las empresas abarcan:",
+        options: {
+          A: "solo el inicio del negocio",
+          B: "únicamente su disolución",
+          C: "el inicio, desarrollo y disolución del negocio",
+          D: "solo los actos de comercio internacional"
+        },
+        answer: "C",
+        explanation: "El documento establece que el marco jurídico regula a la empresa desde su creación hasta su funcionamiento y eventual disolución."
+      },
+      {
+        q: "Uno de los temas del parcial 1 que aparece repetido en el índice del documento es:",
+        options: {
+          A: "estructura legal de las empresas",
+          B: "instrumentos mercantiles de uso común",
+          C: "persona física y persona moral",
+          D: "clases de instrumentos mercantiles"
+        },
+        answer: "C",
+        explanation: "En la organización temática del documento, el tema de persona física y persona moral se repite o reaparece como parte importante del parcial."
+      },
+      {
+        q: "En la secuencia temática del parcial 1, después de “1.2 persona física y persona moral” aparece:",
+        options: {
+          A: "1.3 clases de instrumentos mercantiles",
+          B: "1.3 persona física y persona moral: semejanzas y diferencias",
+          C: "1.3 tipos de régimen fiscal",
+          D: "1.3 concepto legal de empresa"
+        },
+        answer: "B",
+        explanation: "La estructura del parcial profundiza en el mismo tema, pasando de la definición general a un análisis comparativo entre ambas figuras jurídicas."
+      },
+      {
+        q: "En el documento, la decisión entre asumir responsabilidades como persona física o persona moral debe hacerse para fines:",
+        options: {
+          A: "notariales exclusivamente",
+          B: "penales",
+          C: "fiscales",
+          D: "electorales"
+        },
+        answer: "C",
+        explanation: "El documento vincula la elección entre persona física y moral con las obligaciones fiscales y con la forma correcta de registrarse ante la autoridad correspondiente."
+      },
+      {
+        q: "Según el material, la elección entre persona física y persona moral influye directamente en:",
+        options: {
+          A: "la nacionalidad de la empresa",
+          B: "la forma y requisitos para darse de alta en el RFC",
+          C: "la posibilidad de usar servicios públicos",
+          D: "la obligación de exportar bienes"
+        },
+        answer: "B",
+        explanation: "El RFC aparece como un punto central en el documento, y la modalidad jurídica que se elija modifica los requisitos y el procedimiento de alta."
+      },
+      {
+        q: "El Registro Federal de Contribuyentes se menciona en el documento con la sigla:",
+        options: {
+          A: "RFM",
+          B: "RFC",
+          C: "RFS",
+          D: "RFG"
+        },
+        answer: "B",
+        explanation: "La sigla correcta es RFC, que significa Registro Federal de Contribuyentes. Las demás opciones son distractores."
+      },
+      {
+        q: "De acuerdo con el texto, las leyes establecen para persona física y persona moral:",
+        options: {
+          A: "un trato idéntico en cualquier circunstancia",
+          B: "un trato diferente",
+          C: "un trato exclusivo para sociedades cooperativas",
+          D: "un trato condicionado al tamaño del negocio solamente"
+        },
+        answer: "B",
+        explanation: "El documento subraya que ambas figuras jurídicas tienen diferencias legales y fiscales, por lo que reciben un tratamiento normativo distinto."
+      },
+      {
+        q: "En la actividad individual del documento, se solicita elaborar un cuadro informativo de cada ley considerando, entre otros aspectos:",
+        options: {
+          A: "el salario mínimo y la inflación anual",
+          B: "fecha de creación y principales artículos",
+          C: "estrategias de ventas y posicionamiento",
+          D: "valores éticos del empresario"
+        },
+        answer: "B",
+        explanation: "La actividad pide aspectos concretos de análisis jurídico, como fecha de creación, artículos principales, función y ámbito de aplicación."
+      },
+      {
+        q: "¿Cuál de los siguientes aspectos sí forma parte del cuadro informativo solicitado?",
+        options: {
+          A: "nombre del presidente en turno",
+          B: "últimas modificaciones",
+          C: "campañas publicitarias de la ley",
+          D: "nivel de competencia empresarial"
+        },
+        answer: "B",
+        explanation: "El cuadro informativo incluye las últimas modificaciones de cada ley, ya que esto permite identificar si la norma sigue vigente y actualizada."
+      },
+      {
+        q: "La actividad individual sobre leyes debe realizarse:",
+        options: {
+          A: "en equipo y en computadora",
+          B: "de manera oral frente al grupo",
+          C: "en la libreta",
+          D: "en presentación digital obligatoria"
+        },
+        answer: "C",
+        explanation: "El documento especifica que la actividad se trabaja en la libreta, por lo que esa es la respuesta correcta."
+      },
+      {
+        q: "El concepto legal de empresa que aparece en el documento la define como una organización que participa en:",
+        options: {
+          A: "el diseño exclusivo de normas fiscales",
+          B: "el comercio de bienes y/o servicios",
+          C: "la administración pública federal",
+          D: "la impartición de justicia mercantil"
+        },
+        answer: "B",
+        explanation: "La empresa se presenta como una organización dedicada al comercio o prestación de bienes y servicios dentro de un mercado específico."
+      },
+      {
+        q: "Según el documento, los bienes y/o servicios de la empresa van dirigidos a:",
+        options: {
+          A: "cualquier población sin distinción",
+          B: "un mercado específico de consumidores",
+          C: "únicamente al Estado",
+          D: "socios mercantiles extranjeros"
+        },
+        answer: "B",
+        explanation: "El texto establece que la empresa opera con base en un mercado objetivo o específico de consumidores, no de manera totalmente indeterminada."
+      },
+      {
+        q: "El texto indica que el plan de negocios determina:",
+        options: {
+          A: "la validez constitucional de la empresa",
+          B: "cuál es su operación comercial",
+          C: "la nacionalidad de los consumidores",
+          D: "la duración de las leyes mercantiles"
+        },
+        answer: "B",
+        explanation: "La definición trabajada en el documento vincula el plan de negocios con la operación comercial de la empresa y la manera en que desarrollará sus actividades."
+      },
+      {
+        q: "En la lámina titulada “Tipos de sociedades mercantiles” aparecen como referencias:",
+        options: {
+          A: "persona física y persona moral",
+          B: "consumidor y proveedor",
+          C: "patrón y trabajador",
+          D: "persona pública y persona privada"
+        },
+        answer: "A",
+        explanation: "La explicación de sociedades mercantiles se relaciona dentro del documento con las figuras de persona física y persona moral, especialmente esta última."
+      },
+      {
+        q: "Según el documento, una sociedad mercantil es:",
+        options: {
+          A: "un órgano fiscal dependiente del gobierno",
+          B: "una entidad legal conformada por dos o más personas",
+          C: "una persona física con actividad empresarial",
+          D: "una asociación civil sin fines comerciales"
+        },
+        answer: "B",
+        explanation: "El material la define como una entidad legal integrada por dos o más personas para desarrollar actividades comerciales y compartir ganancias."
+      },
+      {
+        q: "La finalidad de constituir una sociedad mercantil, de acuerdo con el material, es:",
+        options: {
+          A: "realizar actividades exclusivamente industriales",
+          B: "desarrollar actividades comerciales y compartir ganancias",
+          C: "administrar recursos gubernamentales",
+          D: "suprimir obligaciones tributarias"
+        },
+        answer: "B",
+        explanation: "El documento asocia la sociedad mercantil con la realización de actos comerciales y la participación de los socios en las ganancias generadas."
+      },
+      {
+        q: "Las sociedades mercantiles, según el documento, se rigen por:",
+        options: {
+          A: "la Ley Federal del Trabajo",
+          B: "la Ley del Impuesto sobre la Renta",
+          C: "la Ley General de Sociedades Mercantiles",
+          D: "el Código Penal Federal"
+        },
+        answer: "C",
+        explanation: "La ley específica que regula las sociedades mercantiles en México es la Ley General de Sociedades Mercantiles."
+      },
+      {
+        q: "El documento establece que en México existen:",
+        options: {
+          A: "5 tipos de sociedades mercantiles",
+          B: "6 tipos de sociedades mercantiles",
+          C: "7 tipos de sociedades mercantiles",
+          D: "8 tipos de sociedades mercantiles"
+        },
+        answer: "C",
+        explanation: "En el listado del documento se presentan siete tipos de sociedades mercantiles reconocidas en México."
+      },
+      {
+        q: "¿Cuál de las siguientes opciones sí aparece en la lista de sociedades mercantiles del documento?",
+        options: {
+          A: "Sociedad civil",
+          B: "Sociedad en nombre colectivo",
+          C: "Asociación en participación pública",
+          D: "Sociedad bursátil nacional"
+        },
+        answer: "B",
+        explanation: "La sociedad en nombre colectivo aparece dentro de la lista oficial mostrada. Las demás opciones no corresponden a esa enumeración específica del documento."
+      },
+      {
+        q: "¿Cuál de las siguientes abreviaturas corresponde, en el texto, a la sociedad en comandita simple?",
+        options: {
+          A: "S. de R.L.",
+          B: "S.A.S.",
+          C: "S. en C.S.",
+          D: "S.C. y A."
+        },
+        answer: "C",
+        explanation: "La abreviatura correcta para sociedad en comandita simple es S. en C.S., y suele confundirse con otras por su estructura similar."
+      },
+      {
+        q: "La sociedad en responsabilidad limitada aparece abreviada como:",
+        options: {
+          A: "S. de R.L.",
+          B: "S.R.C.",
+          C: "S. en R.L.",
+          D: "S.A. de R.L.P."
+        },
+        answer: "A",
+        explanation: "La forma estándar y la utilizada en el documento es S. de R.L., correspondiente a Sociedad de Responsabilidad Limitada."
+      },
+      {
+        q: "La sociedad anónima aparece en el documento como:",
+        options: {
+          A: "S.N.C.",
+          B: "S.C.",
+          C: "S.A.",
+          D: "S.A.S.C."
+        },
+        answer: "C",
+        explanation: "La abreviatura correcta de sociedad anónima es S.A. Las otras formas corresponden a sociedades distintas o son distractores inventados."
+      },
+      {
+        q: "La sociedad en comandita por acciones aparece abreviada como:",
+        options: {
+          A: "S. en C. por A",
+          B: "S. por A.C.",
+          C: "S.A.C.",
+          D: "S. en A. por C."
+        },
+        answer: "A",
+        explanation: "La forma correcta mostrada en el documento es S. en C. por A., que corresponde a sociedad en comandita por acciones."
+      },
+      {
+        q: "Dentro de la enumeración del documento, la sociedad cooperativa se representa como:",
+        options: {
+          A: "S.C.",
+          B: "S.COOP.MEX.",
+          C: "C.S.",
+          D: "S. Coop. de R.L."
+        },
+        answer: "A",
+        explanation: "En ese listado concreto, la sociedad cooperativa aparece abreviada como S.C., aunque en otros contextos jurídicos puede prestarse a confusión con otras denominaciones."
+      },
+      {
+        q: "La última sociedad mercantil mencionada en la lista del documento es la:",
+        options: {
+          A: "sociedad cooperativa",
+          B: "sociedad anónima",
+          C: "sociedad por acciones simplificadas",
+          D: "sociedad en nombre colectivo"
+        },
+        answer: "C",
+        explanation: "La lista cierra con la sociedad por acciones simplificadas, abreviada como S.A.S."
+      },
+      {
+        q: "¿Cuál de las siguientes opciones no aparece en la lista de las siete sociedades mercantiles del documento?",
+        options: {
+          A: "sociedad por acciones simplificadas",
+          B: "sociedad en nombre colectivo",
+          C: "sociedad civil",
+          D: "sociedad en comandita simple"
+        },
+        answer: "C",
+        explanation: "La sociedad civil no forma parte del listado de las siete sociedades mercantiles del documento, por eso funciona como reactivo trampa."
+      },
+      {
+        q: "La secuencia correcta de los primeros tres tipos de sociedades mercantiles, según el documento, es:",
+        options: {
+          A: "S.A., S.C., S.A.S.",
+          B: "S.N.C., S. en C.S., S. de R.L.",
+          C: "S. de R.L., S.A., S.C.",
+          D: "S.C., S.N.C., S.A."
+        },
+        answer: "B",
+        explanation: "El orden importa en este reactivo. Los tres primeros tipos presentados son sociedad en nombre colectivo, sociedad en comandita simple y sociedad de responsabilidad limitada."
+      },
+      {
+        q: "Una lectura fiel del documento permite afirmar que la persona física y la persona moral se abordan en relación con:",
+        options: {
+          A: "únicamente la teoría general del Estado",
+          B: "responsabilidades y obligaciones fiscales",
+          C: "la legislación laboral internacional",
+          D: "los contratos colectivos de trabajo"
+        },
+        answer: "B",
+        explanation: "El tema se estudia desde la perspectiva fiscal y legal de la empresa, no desde ramas ajenas como el derecho laboral internacional."
+      },
+      {
+        q: "¿Cuál de los siguientes temas aparece en el índice del parcial 1, pero no se desarrolla con amplitud en las páginas visibles del documento?",
+        options: {
+          A: "estructura legal de las empresas",
+          B: "persona física y persona moral",
+          C: "clases de instrumentos mercantiles",
+          D: "concepto legal de empresa"
+        },
+        answer: "C",
+        explanation: "Aunque el índice menciona clases de instrumentos mercantiles, en el material visible no se desarrolla tanto como otros apartados."
+      },
+      {
+        q: "La actividad final del documento solicita investigar y generar un reporte sobre:",
+        options: {
+          A: "los tipos de sociedades extranjeras",
+          B: "los tipos de régimen fiscales en México y sus principales requisitos",
+          C: "la historia del derecho mercantil romano",
+          D: "las sanciones penales del contribuyente"
+        },
+        answer: "B",
+        explanation: "La consigna final del documento está centrada en investigar los regímenes fiscales en México y sus requisitos principales."
+      },
+      {
+        q: "Dicha actividad final debe realizarse:",
+        options: {
+          A: "en una plataforma digital",
+          B: "en una hoja membretada",
+          C: "en la libreta",
+          D: "en cartel informativo"
+        },
+        answer: "C",
+        explanation: "La indicación vuelve a señalar la libreta como soporte de trabajo para el reporte solicitado."
+      },
+      {
+        q: "De acuerdo con el documento, la definición de empresa incluye que su operación comercial está determinada por:",
+        options: {
+          A: "la voluntad del consumidor",
+          B: "el poder legislativo",
+          C: "el plan de negocios",
+          D: "la costumbre mercantil"
+        },
+        answer: "C",
+        explanation: "En el concepto trabajado, el plan de negocios orienta la operación comercial de la empresa y la manera en que participa en el mercado."
+      },
+      {
+        q: "En términos del documento, la empresa es vista simultáneamente como:",
+        options: {
+          A: "una organización comercial y un contribuyente fiscal relevante",
+          B: "un tribunal y una autoridad administrativa",
+          C: "un sujeto político y un partido económico",
+          D: "una dependencia pública y una figura penal"
+        },
+        answer: "A",
+        explanation: "La empresa no solo organiza actividades económicas; también cumple obligaciones fiscales frente al Estado. Esa doble dimensión aparece claramente en el documento."
+      },
+      {
+        q: "¿Cuál de las siguientes relaciones es más congruente con la idea central del texto?",
+        options: {
+          A: "empresa - autosuficiencia total",
+          B: "empresa - desvinculación del gobierno",
+          C: "empresa - servicios públicos e infraestructura",
+          D: "empresa - exención permanente de impuestos"
+        },
+        answer: "C",
+        explanation: "El texto relaciona a la empresa con el uso de servicios públicos e infraestructura gubernamental, mostrando su dependencia funcional respecto de ese entorno."
+      },
+      {
+        q: "El documento sugiere que definir si se actuará como persona física o moral debe hacerse antes de:",
+        options: {
+          A: "fijar el precio de venta",
+          B: "darse de alta en el RFC",
+          C: "contratar trabajadores extranjeros",
+          D: "registrar una marca industrial"
+        },
+        answer: "B",
+        explanation: "La lógica del material indica que primero se define la figura jurídica y después se realiza el alta fiscal bajo la modalidad correspondiente."
+      },
+      {
+        q: "La expresión “ámbito de la sociedad”, incluida en la actividad sobre leyes, se refiere dentro del contexto escolar del material a:",
+        options: {
+          A: "uno de los aspectos que deben investigarse en cada ley",
+          B: "una clasificación de consumidores",
+          C: "una sanción mercantil",
+          D: "un requisito para disolver una empresa"
+        },
+        answer: "A",
+        explanation: "En la actividad se pide investigar distintos elementos de cada ley, entre ellos el ámbito o campo en el que se aplica dentro de la sociedad."
+      },
+      {
+        q: "¿Cuál de los siguientes pares aparece relacionado directamente en el documento?",
+        options: {
+          A: "empresa - mercado específico de consumidores",
+          B: "empresa - sistema penal acusatorio",
+          C: "persona moral - sufragio efectivo",
+          D: "sociedad mercantil - derecho canónico"
+        },
+        answer: "A",
+        explanation: "La empresa se define por su actividad dirigida a un mercado específico de consumidores. Los otros pares corresponden a ámbitos ajenos al contenido del documento."
+      },
+      {
+        q: "El contenido del documento pertenece al:",
+        options: {
+          A: "Parcial 2",
+          B: "Parcial 3",
+          C: "Parcial 1",
+          D: "curso propedéutico"
+        },
+        answer: "C",
+        explanation: "La estructura del material ubica estos contenidos dentro del Parcial 1 del curso de Legalidad."
+      },
+      {
+        q: "La autora que aparece en la portada del documento es:",
+        options: {
+          A: "Mercedes Mira Cupul",
+          B: "Mira Mercedes Uh Cupul",
+          C: "Mercedes Uh Mira",
+          D: "Cupul Mercedes de la Mira"
+        },
+        answer: "B",
+        explanation: "Este reactivo exige atención al detalle. El nombre que aparece en la portada es Mira Mercedes Uh Cupul."
+      },
+      {
+        q: "Una interpretación correcta del texto permite deducir que la empresa no solo produce, sino que también:",
+        options: {
+          A: "participa de una red de intercambio y abastecimiento",
+          B: "crea todas las leyes del país",
+          C: "sustituye al gobierno en infraestructura",
+          D: "elimina la necesidad de otras organizaciones"
+        },
+        answer: "A",
+        explanation: "El material muestra que la empresa forma parte de una red económica en la que compra, vende, recibe insumos y se relaciona con otras organizaciones."
+      },
+      {
+        q: "La frase “compartir las ganancias generadas” está asociada en el documento con:",
+        options: {
+          A: "la empresa individual",
+          B: "la sociedad mercantil",
+          C: "la actividad fiscal del Estado",
+          D: "el registro en el RFC"
+        },
+        answer: "B",
+        explanation: "La idea de compartir ganancias corresponde a la naturaleza de la sociedad mercantil, que implica participación de socios en beneficios económicos."
+      },
+      {
+        q: "¿Cuál de las siguientes afirmaciones coincide plenamente con el documento?",
+        options: {
+          A: "Las sociedades mercantiles pueden conformarse por una sola persona",
+          B: "Toda empresa está exenta de contribuciones por usar infraestructura pública",
+          C: "Las leyes aplicables a las empresas regulan su inicio, desarrollo y disolución",
+          D: "El plan de negocios sustituye las obligaciones fiscales"
+        },
+        answer: "C",
+        explanation: "La afirmación C reproduce con fidelidad una de las ideas principales del material. Las otras opciones contradicen el enfoque jurídico del documento."
+      },
+      {
+        q: "Si se atiende al orden general del documento, el tránsito temático más lógico es:",
+        options: {
+          A: "definición de empresa - régimen fiscal - derecho penal",
+          B: "estructura legal - personas físicas y morales - sociedades mercantiles",
+          C: "comercio exterior - aduanas - relaciones internacionales",
+          D: "marketing - ventas - publicidad"
+        },
+        answer: "B",
+        explanation: "El documento avanza desde la estructura legal general, pasa por la distinción entre persona física y moral y luego desarrolla las sociedades mercantiles."
+      },
+      {
+        q: "Si una empresa quiere cumplir con el enfoque del documento, primero debe comprender que su actividad económica está sujeta a:",
+        options: {
+          A: "un marco jurídico que regula su existencia",
+          B: "criterios estéticos del mercado",
+          C: "costumbres informales sin valor legal",
+          D: "decisiones exclusivas de sus clientes"
+        },
+        answer: "A",
+        explanation: "El propósito del material es justamente demostrar que la empresa no existe solo económicamente, sino dentro de un marco jurídico que regula su creación y funcionamiento."
+      },
+      {
+        q: "En relación con las obligaciones fiscales, el documento sugiere que la legalidad empresarial exige:",
+        options: {
+          A: "evitar cualquier formalización administrativa",
+          B: "definir la figura jurídica y atender el registro correspondiente",
+          C: "operar primero y regularizarse después",
+          D: "trabajar sin plan de negocios"
+        },
+        answer: "B",
+        explanation: "La legalidad parte de decidir si se actuará como persona física o moral y, a partir de ello, cumplir con el registro fiscal adecuado."
+      },
+      {
+        q: "De acuerdo con la lógica del documento, una empresa que ignora las leyes que regulan su creación y funcionamiento:",
+        options: {
+          A: "opera correctamente por costumbre",
+          B: "queda fuera del enfoque de legalidad estudiado",
+          C: "se convierte automáticamente en sociedad cooperativa",
+          D: "ya no necesita contribuir al Estado"
+        },
+        answer: "B",
+        explanation: "El documento insiste en que la empresa debe comprender y respetar el marco jurídico que rige su inicio, desarrollo y disolución. Ignorarlo rompe con la idea de legalidad."
+      },
+      {
+        q: "La comparación entre persona física y persona moral dentro del documento busca principalmente que el estudiante:",
+        options: {
+          A: "elija una ideología económica",
+          B: "distinga sus efectos legales y fiscales",
+          C: "aprenda derecho penal avanzado",
+          D: "clasifique consumidores por nivel adquisitivo"
+        },
+        answer: "B",
+        explanation: "El objetivo didáctico es que el alumno distinga ambas figuras y entienda sus diferencias legales, especialmente en materia de responsabilidades y obligaciones fiscales."
+      },
+      {
+        q: "En el contexto del material, hablar de “tipos de sociedades mercantiles” implica estudiar:",
+        options: {
+          A: "formas legales de organización empresarial reconocidas por la ley",
+          B: "estrategias de marketing digital",
+          C: "métodos de financiamiento informal",
+          D: "formas de participación electoral"
+        },
+        answer: "A",
+        explanation: "Ese apartado no trata de mercadotecnia ni de política, sino de estructuras jurídicas de organización empresarial reguladas por la Ley General de Sociedades Mercantiles."
+      },
+      {
+        q: "Una lectura integral del documento permite concluir que la empresa mantiene relación con el Estado porque:",
+        options: {
+          A: "el Estado sustituye a los socios",
+          B: "la empresa recibe infraestructura y aporta contribuciones",
+          C: "la empresa dicta directamente las leyes",
+          D: "solo el Estado define el plan de negocios"
+        },
+        answer: "B",
+        explanation: "La relación es recíproca: el Estado proporciona infraestructura y servicios; la empresa, por su parte, contribuye mediante el pago de impuestos."
+      },
+      {
+        q: "De las siguientes opciones, ¿cuál resume mejor la intención académica del documento?",
+        options: {
+          A: "presentar la empresa únicamente como unidad de ventas",
+          B: "explicar el entorno legal y fiscal que rodea a la actividad empresarial",
+          C: "sustituir las leyes por ejemplos prácticos sin teoría",
+          D: "reducir la empresa a una actividad individual sin implicaciones jurídicas"
+        },
+        answer: "B",
+        explanation: "El eje del material es comprender el contexto jurídico de los negocios, es decir, el marco legal y fiscal que condiciona la vida empresarial."
+      }
+    ];
+
+    const quizEl = document.getElementById('quiz');
+    const progressFill = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+    const answeredCount = document.getElementById('answeredCount');
+    const correctCount = document.getElementById('correctCount');
+    const finishBtn = document.getElementById('finishBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultCard = document.getElementById('resultCard');
+    const scoreBig = document.getElementById('scoreBig');
+    const scoreText = document.getElementById('scoreText');
+    const finalCorrect = document.getElementById('finalCorrect');
+    const finalIncorrect = document.getElementById('finalIncorrect');
+    const finalPercent = document.getElementById('finalPercent');
+    const finalLevel = document.getElementById('finalLevel');
+
+    const state = {
+      answers: Array(questions.length).fill(null),
+      locked: Array(questions.length).fill(false)
+    };
+
+    function renderQuiz() {
+      quizEl.innerHTML = '';
+
+      questions.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'question-card';
+        card.id = `question-${index + 1}`;
+
+        card.innerHTML = `
+          <div class="question-head">
+            <div class="q-number">${index + 1}</div>
+            <p class="q-text">${item.q}</p>
+          </div>
+          <div class="options"></div>
+          <div class="feedback" id="feedback-${index}"></div>
+        `;
+
+        const optionsEl = card.querySelector('.options');
+
+        Object.entries(item.options).forEach(([letter, text]) => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.type = 'button';
+          btn.innerHTML = `<span class="letter">${letter}</span><span>${text}</span>`;
+          btn.addEventListener('click', () => selectAnswer(index, letter, btn, card));
+          optionsEl.appendChild(btn);
+        });
+
+        quizEl.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function selectAnswer(index, selected, clickedButton, card) {
+      if (state.locked[index]) return;
+
+      state.answers[index] = selected;
+      state.locked[index] = true;
+      card.classList.add('answered');
+
+      const item = questions[index];
+      const buttons = card.querySelectorAll('.option');
+      buttons.forEach((btn, btnIndex) => {
+        const letter = Object.keys(item.options)[btnIndex];
+        btn.disabled = true;
+        if (letter === item.answer) {
+          btn.classList.add('correct');
+        }
+        if (letter === selected && selected !== item.answer) {
+          btn.classList.add('incorrect');
+        }
+      });
+
+      const feedback = document.getElementById(`feedback-${index}`);
+      const isCorrect = selected === item.answer;
+      feedback.className = `feedback show ${isCorrect ? 'ok' : 'bad'}`;
+      feedback.innerHTML = `
+        <strong>${isCorrect ? 'Respuesta correcta.' : 'Respuesta incorrecta.'}</strong><br>
+        <strong>Respuesta correcta: ${item.answer}</strong> — ${item.options[item.answer]}<br>
+        <span>${item.explanation}</span>
+      `;
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = state.answers.filter(v => v !== null).length;
+      const correct = state.answers.filter((v, i) => v === questions[i].answer).length;
+      const percent = Math.round((answered / questions.length) * 100);
+
+      answeredCount.textContent = answered;
+      correctCount.textContent = correct;
+      progressLabel.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    function calculateResult() {
+      const correct = state.answers.filter((v, i) => v === questions[i].answer).length;
+      const incorrect = state.answers.filter(v => v !== null).length - correct;
+      const percent = Math.round((correct / questions.length) * 100);
+
+      let level = 'En proceso';
+      let message = 'Aún necesitas reforzar varios conceptos del documento.';
+
+      if (percent >= 90) {
+        level = 'Dominio sobresaliente';
+        message = 'Tu nivel de comprensión es excelente y muestra un dominio sólido del contenido jurídico del documento.';
+      } else if (percent >= 75) {
+        level = 'Buen dominio';
+        message = 'Tienes un buen manejo del tema, aunque todavía conviene repasar algunos detalles y reactivos trampa.';
+      } else if (percent >= 60) {
+        level = 'Dominio aceptable';
+        message = 'Comprendes lo esencial, pero hay conceptos y precisiones que debes estudiar con más cuidado.';
+      }
+
+      scoreBig.textContent = `${correct} / ${questions.length}`;
+      scoreText.textContent = message;
+      finalCorrect.textContent = correct;
+      finalIncorrect.textContent = incorrect;
+      finalPercent.textContent = `${percent}%`;
+      finalLevel.textContent = level;
+      resultCard.classList.add('show');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetQuiz() {
+      state.answers = Array(questions.length).fill(null);
+      state.locked = Array(questions.length).fill(false);
+      resultCard.classList.remove('show');
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    finishBtn.addEventListener('click', calculateResult);
+    resetBtn.addEventListener('click', resetQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
